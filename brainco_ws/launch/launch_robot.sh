@@ -20,8 +20,6 @@ source ~/unitree_ros2/setup.sh
 source ~/unitree_ros2/cyclonedds_ws/install/setup.bash
 source ~/unitree-g1-brainco-hand/brainco_ws/install/setup.bash
 source ~/unitree-g1-brainco-hand/ros2_stark_ws/install/setup.bash
-sudo chmod 666 /dev/ttyUSB0
-sudo chmod 666 /dev/ttyUSB1
 
 # ENV_NAME="detect8"
 
