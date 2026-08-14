@@ -317,9 +317,59 @@ Touch feedback topics:
 /right_hand/touch_status_127
 ```
 
+### Interactive tactile dashboard
+
+This repository includes a read-only terminal dashboard with color-coded bars
+for normal force (`N`), tangential force (`T`), and proximity (`P`) on every
+finger. Build the package after installing or updating the script:
+
+```bash
+cd ~/unitree-g1-brainco-hand/ros2_stark_ws
+colcon build --packages-select ros2_stark_msgs ros2_stark_controller_new
+source install/setup.bash
+```
+
+With `stark_launch.py` running in another terminal, start the dashboard:
+
+```bash
+ros2 run ros2_stark_controller_new tactile_monitor.py
+```
+
+The dashboard never publishes a motor command. Its keyboard controls are:
+
+| Key | Action |
+|---|---|
+| `q` | Quit |
+| `h` | Cycle between both, left, and right hand views |
+| `d` | Toggle raw channel details |
+| `b` | Capture the current unloaded values as the display baseline |
+| `r` | Reset automatically learned bar scales |
+
+Keep every fingertip unloaded and press `b`, then touch one fingertip at a time.
+The default automatic scale makes small and large responses visible without
+knowing the sensor's raw range in advance. Use `--fixed-scale` with
+`--normal-max`, `--tangential-max`, and `--proximity-max` when repeatable scales
+are needed for comparisons.
+
 The touch messages expose normal force, tangential force/direction, proximity,
 and status measurements for five fingertips. These observations can be added
 to a manipulation policy or used by a separate grasp supervisor.
+
+For the capacitive Revo2 Touch hand, normal and tangential force use `0.01 N`
+units, so a value of `1000` represents `10 N`. A tangential direction of
+`65535` means that no valid shear direction is available. Proximity is an
+uncalibrated capacitive approach signal rather than a distance measurement.
+
+The 16-bit tactile `status` value is not a simple enum. Its upper byte is a
+packet sequence counter and its lower byte contains error flags: bit 0 means
+raw data invalid, bit 1 means data has not updated for too long, and bit 2 means
+trigger timeout. A value such as `0x0D00` therefore means sequence 13 with no
+errors.
+
+The capacitive `Revo2Touch` API exposes five fingertip sensors and no palm
+entry. The SDK's pressure structures that mention a 46-point palm belong to the
+separate pressure/modulus tactile hardware/API and cannot be obtained from a
+capacitive hand through `TouchStatus`.
 
 The repository's `RobotControl.LeftHandStateHandler` and
 `RightHandStateHandler` currently do nothing, so the supplied high-level
@@ -370,4 +420,3 @@ explicitly disable the hand policy as well.
    monitoring.
 7. Enable low-speed scripted position trajectories.
 8. Only then connect the learned policy output.
-

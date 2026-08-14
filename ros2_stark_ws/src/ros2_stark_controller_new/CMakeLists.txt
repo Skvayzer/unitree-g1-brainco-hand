@@ -57,6 +57,7 @@ install(FILES
 # 安装 Python 脚本
 install(PROGRAMS
   scripts/stark_node_client.py
+  scripts/tactile_monitor.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
